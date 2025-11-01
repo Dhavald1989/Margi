@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trial Balance | SHREE SHYAM AIR SERVICE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d47a1">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js')
+      .then(() => console.log('Service Worker Registered'))
+      .catch(err => console.error('SW registration failed', err));
+  }
+</script>
+
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+  <!-- Header -->
+  <header class="bg-blue-700 text-white p-4 text-center text-lg font-semibold">
+    Trial Balance
+  </header>
+
+  <!-- Content -->
+  <main class="p-4 pb-28">
+    <div class="bg-white p-4 rounded-xl shadow">
+      <h2 class="text-md font-semibold mb-3">Account Balances</h2>
+      
+      <table class="w-full text-sm" id="trialTable">
+        <thead class="border-b">
+          <tr class="text-gray-600 text-left">
+            <th class="py-1">Account</th>
+            <th class="text-right">Debit (₹)</th>
+            <th class="text-right">Credit (₹)</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot class="border-t font-semibold">
+          <tr>
+            <td class="py-1 text-right">Total</td>
+            <td id="totalDebit" class="text-right"></td>
+            <td id="totalCredit" class="text-right"></td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div id="emptyMsg" class="text-center text-gray-500 mt-3">No vouchers available</div>
+    </div>
+  </main>
+
+  <!-- Navigation -->
+  <nav class="flex justify-around bg-white py-2 shadow-md fixed bottom-0 w-full">
+    <a href="index.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">home</span>
+      <span class="text-xs">Dashboard</span>
+    </a>
+    <a href="vouchers.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">receipt_long</span>
+      <span class="text-xs">Vouchers</span>
+    </a>
+    <a href="ledger.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">account_balance</span>
+      <span class="text-xs">Ledger</span>
+    </a>
+    <a href="daybook.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">today</span>
+      <span class="text-xs">Daybook</span>
+    </a>
+    <a href="#" class="flex flex-col items-center text-blue-700">
+      <span class="material-icons">balance</span>
+      <span class="text-xs">Trial</span>
+    </a>
+  </nav>
+
+  <!-- Google Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+  <!-- JavaScript -->
+  <script>
+    const tableBody = document.querySelector("#trialTable tbody");
+    const emptyMsg = document.getElementById("emptyMsg");
+    const vouchers = JSON.parse(localStorage.getItem("vouchers")) || [];
+
+    function generateTrialBalance() {
+      if (vouchers.length === 0) {
+        emptyMsg.style.display = "block";
+        return;
+      }
+      emptyMsg.style.display = "none";
+
+      const accounts = {};
+
+      // classify amounts (simple demo logic)
+      vouchers.forEach(v => {
+        if (!accounts[v.party]) accounts[v.party] = { debit: 0, credit: 0 };
+
+        if (["Purchase", "Payment", "Expense", "Contra"].includes(v.type)) {
+          accounts[v.party].debit += parseFloat(v.amount);
+        } else if (["Sales", "Receipt", "Income"].includes(v.type)) {
+          accounts[v.party].credit += parseFloat(v.amount);
+        } else {
+          // Journal or others
+          accounts[v.party].debit += parseFloat(v.amount) / 2;
+          accounts[v.party].credit += parseFloat(v.amount) / 2;
+        }
+      });
+
+      let totalDebit = 0;
+      let totalCredit = 0;
+
+      Object.keys(accounts).forEach(acc => {
+        const d = accounts[acc].debit;
+        const c = accounts[acc].credit;
+        totalDebit += d;
+        totalCredit += c;
+
+        const row = document.createElement("tr");
+        row.classList.add("border-b");
+        row.innerHTML = `
+          <td class="py-1">${acc}</td>
+          <td class="text-right">${d ? "₹" + d.toLocaleString() : "-"}</td>
+          <td class="text-right">${c ? "₹" + c.toLocaleString() : "-"}</td>
+        `;
+        tableBody.appendChild(row);
+      });
+
+      document.getElementById("totalDebit").innerText = "₹" + totalDebit.toLocaleString();
+      document.getElementById("totalCredit").innerText = "₹" + totalCredit.toLocaleString();
+    }
+
+    generateTrialBalance();
+  </script>
+<nav class="flex justify-around bg-white py-2 shadow-md fixed bottom-0 w-full border-t border-gray-200">
+  <a href="index.html" class="flex flex-col items-center text-blue-700">
+    <span class="material-icons">home</span>
+    <span class="text-xs">Dashboard</span>
+  </a>
+  <a href="vouchers.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">receipt_long</span>
+    <span class="text-xs">Vouchers</span>
+  </a>
+  <a href="ledger.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">account_balance</span>
+    <span class="text-xs">Ledger</span>
+  </a>
+  <a href="daybook.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">today</span>
+    <span class="text-xs">Daybook</span>
+  </a>
+  <a href="trialbalance.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">balance</span>
+    <span class="text-xs">Trial</span>
+  </a>
+  <a href="profitloss.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">bar_chart</span>
+    <span class="text-xs">P&L</span>
+  </a>
+  <a href="balancesheet.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">account_balance_wallet</span>
+    <span class="text-xs">Balance</span>
+  </a>
+  <a href="settings.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">settings</span>
+    <span class="text-xs">Settings</span>
+  </a>
+</nav>
+<script src="nav.js"></script>
+
+</body>
+</html>

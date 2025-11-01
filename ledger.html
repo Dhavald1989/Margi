@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ledger | SHREE SHYAM AIR SERVICE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d47a1">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js')
+      .then(() => console.log('Service Worker Registered'))
+      .catch(err => console.error('SW registration failed', err));
+  }
+</script>
+
+
+  <!-- Excel & PDF Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+  <!-- Header -->
+  <header class="bg-blue-700 text-white p-4 text-center text-lg font-semibold">
+    Ledger Report
+  </header>
+
+  <main class="p-4 pb-28">
+    <div class="bg-white p-4 rounded-xl shadow">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="text-md font-semibold">All Vouchers</h2>
+        <div class="flex space-x-2">
+          <button onclick="exportExcel()" class="bg-green-600 text-white px-3 py-1 rounded-lg text-sm">Excel</button>
+          <button onclick="exportPDF()" class="bg-red-600 text-white px-3 py-1 rounded-lg text-sm">PDF</button>
+        </div>
+      </div>
+
+      <table class="w-full text-sm" id="ledgerTable">
+        <thead class="border-b">
+          <tr class="text-gray-600 text-left">
+            <th class="py-1">Date</th>
+            <th>Type</th>
+            <th>Party</th>
+            <th class="text-right">Amount (₹)</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <div id="emptyMsg" class="text-center text-gray-500 mt-3">No vouchers found</div>
+    </div>
+  </main>
+
+  <!-- Edit Modal -->
+  <div id="editModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+    <div class="bg-white rounded-xl p-4 w-80 shadow-lg">
+      <h3 class="text-lg font-semibold mb-2 text-center">Edit Voucher</h3>
+      <form id="editForm" class="space-y-3">
+        <input type="hidden" id="editIndex">
+
+        <div>
+          <label class="block text-sm text-gray-600 mb-1">Date</label>
+          <input id="editDate" type="date" class="w-full border border-gray-300 p-2 rounded-lg">
+        </div>
+
+        <div>
+          <label class="block text-sm text-gray-600 mb-1">Type</label>
+          <select id="editType" class="w-full border border-gray-300 p-2 rounded-lg">
+            <option>Sales</option>
+            <option>Purchase</option>
+            <option>Payment</option>
+            <option>Receipt</option>
+            <option>Contra</option>
+            <option>Journal</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm text-gray-600 mb-1">Party</label>
+          <input id="editParty" type="text" class="w-full border border-gray-300 p-2 rounded-lg">
+        </div>
+
+        <div>
+          <label class="block text-sm text-gray-600 mb-1">Amount (₹)</label>
+          <input id="editAmount" type="number" class="w-full border border-gray-300 p-2 rounded-lg">
+        </div>
+
+        <div class="flex justify-between space-x-2 mt-3">
+          <button type="button" id="cancelEdit" class="w-1/2 bg-gray-400 text-white py-2 rounded-lg">Cancel</button>
+          <button type="submit" class="w-1/2 bg-blue-600 text-white py-2 rounded-lg">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="flex justify-around bg-white py-2 shadow-md fixed bottom-0 w-full">
+    <a href="index.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">home</span>
+      <span class="text-xs">Dashboard</span>
+    </a>
+    <a href="vouchers.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">receipt_long</span>
+      <span class="text-xs">Vouchers</span>
+    </a>
+    <a href="#" class="flex flex-col items-center text-blue-700">
+      <span class="material-icons">account_balance</span>
+      <span class="text-xs">Ledger</span>
+    </a>
+  </nav>
+
+  <!-- Google Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+  <!-- JavaScript -->
+  <script>
+    const tableBody = document.querySelector("#ledgerTable tbody");
+    const emptyMsg = document.getElementById("emptyMsg");
+    const modal = document.getElementById("editModal");
+    const editForm = document.getElementById("editForm");
+    const cancelEdit = document.getElementById("cancelEdit");
+
+    let vouchers = JSON.parse(localStorage.getItem("vouchers")) || [];
+
+    function renderTable() {
+      tableBody.innerHTML = "";
+      if (vouchers.length === 0) {
+        emptyMsg.style.display = "block";
+        return;
+      }
+      emptyMsg.style.display = "none";
+
+      vouchers.forEach((v, index) => {
+        const row = document.createElement("tr");
+        row.classList.add("border-b");
+        row.innerHTML = `
+          <td class="py-1">${v.date}</td>
+          <td>${v.type}</td>
+          <td>${v.party}</td>
+          <td class="text-right font-semibold">₹${v.amount.toLocaleString()}</td>
+          <td class="text-center">
+            <button class="text-blue-600" onclick="editVoucher(${index})">✏️</button>
+            <button class="text-red-600 ml-2" onclick="deleteVoucher(${index})">🗑️</button>
+          </td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+
+    function deleteVoucher(index) {
+      if (confirm("Delete this voucher?")) {
+        vouchers.splice(index, 1);
+        localStorage.setItem("vouchers", JSON.stringify(vouchers));
+        renderTable();
+      }
+    }
+
+    function editVoucher(index) {
+      const v = vouchers[index];
+      document.getElementById("editIndex").value = index;
+      document.getElementById("editDate").value = v.date;
+      document.getElementById("editType").value = v.type;
+      document.getElementById("editParty").value = v.party;
+      document.getElementById("editAmount").value = v.amount;
+      modal.classList.remove("hidden");
+    }
+
+    cancelEdit.addEventListener("click", () => {
+      modal.classList.add("hidden");
+    });
+
+    editForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const index = document.getElementById("editIndex").value;
+      vouchers[index] = {
+        date: document.getElementById("editDate").value,
+        type: document.getElementById("editType").value,
+        party: document.getElementById("editParty").value,
+        amount: parseFloat(document.getElementById("editAmount").value)
+      };
+      localStorage.setItem("vouchers", JSON.stringify(vouchers));
+      modal.classList.add("hidden");
+      renderTable();
+    });
+
+    // === Export Functions ===
+    function exportExcel() {
+      if (vouchers.length === 0) return alert("No vouchers to export!");
+      const ws = XLSX.utils.json_to_sheet(vouchers);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Ledger");
+      XLSX.writeFile(wb, "SHREE SHYAM_Ledger.xlsx");
+    }
+
+    async function exportPDF() {
+      if (vouchers.length === 0) return alert("No vouchers to export!");
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFontSize(14);
+      doc.text("SHREE SHYAM - Ledger Report", 14, 15);
+      doc.setFontSize(10);
+
+      let y = 25;
+      vouchers.forEach(v => {
+        doc.text(`${v.date} | ${v.type} | ${v.party} | ₹${v.amount}`, 14, y);
+        y += 7;
+        if (y > 270) {
+          doc.addPage();
+          y = 20;
+        }
+      });
+
+      doc.save("SHREE SHYAM_Ledger.pdf");
+    }
+
+    // Initial render
+    renderTable();
+  </script>
+<nav class="flex justify-around bg-white py-2 shadow-md fixed bottom-0 w-full border-t border-gray-200">
+  <a href="index.html" class="flex flex-col items-center text-blue-700">
+    <span class="material-icons">home</span>
+    <span class="text-xs">Dashboard</span>
+  </a>
+  <a href="vouchers.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">receipt_long</span>
+    <span class="text-xs">Vouchers</span>
+  </a>
+  <a href="ledger.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">account_balance</span>
+    <span class="text-xs">Ledger</span>
+  </a>
+  <a href="daybook.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">today</span>
+    <span class="text-xs">Daybook</span>
+  </a>
+  <a href="trialbalance.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">balance</span>
+    <span class="text-xs">Trial</span>
+  </a>
+  <a href="profitloss.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">bar_chart</span>
+    <span class="text-xs">P&L</span>
+  </a>
+  <a href="balancesheet.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">account_balance_wallet</span>
+    <span class="text-xs">Balance</span>
+  </a>
+  <a href="settings.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">settings</span>
+    <span class="text-xs">Settings</span>
+  </a>
+</nav>
+<script src="nav.js"></script>
+
+
+</body>
+</html>

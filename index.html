@@ -1,390 +1,137 @@
-<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-<title>Margi no હિસાબ (Mobile)</title>
-<style>
-:root {
-  --primary:#007bff;
-  --primary-dark:#0056b3;
-  --glass: rgba(255,255,255,0.12);
-  --glass-2: rgba(255,255,255,0.06);
-  --muted-border: rgba(255,255,255,0.10);
-}
-html, body {
-  height:100%; margin:0; padding:0;
-  font-family:"Segoe UI", Roboto, "Noto Sans", sans-serif;
-  background:#000; color:#fff;
-}
-body::before {
-  content:''; position:fixed; inset:0;
-  background:rgba(0,0,0,.55); backdrop-filter:blur(6px); z-index:-1;
-}
-.container {
-  max-width:720px; margin:10px auto; padding:14px;
-  border-radius:12px; background:var(--glass);
-  backdrop-filter:blur(8px); box-shadow:0 6px 24px rgba(0,0,0,.45);
-}
-h1 {
-  margin:4px 0 14px; text-align:center; font-size:18px; letter-spacing:0.5px;
-}
-form { display:flex; flex-direction:column; gap:10px; }
-.row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-select, input[type="text"], input[type="number"], button {
-  padding:14px 12px; border-radius:10px; border:none; outline:none;
-  font-size:16px; background:rgba(255,255,255,0.06); color:#fff;
-  box-sizing:border-box; width:100%; min-height:44px;
-}
-select { -webkit-appearance:none; appearance:none; }
-input::placeholder { color:rgba(255,255,255,0.6); }
-button {
-  background:var(--primary); color:#fff; cursor:pointer;
-  transition:background .18s; font-weight:600;
-}
-button:hover { background:var(--primary-dark); }
-button:active { transform:translateY(1px); }
-button.ghost {
-  background:transparent; border:1px solid rgba(255,255,255,0.1);
-}
-.small-btn {
-  padding:10px 12px; border-radius:8px; font-size:18px;
-  min-width:46px; display:inline-flex; align-items:center; justify-content:center;
-}
-.customer-controls { display:flex; gap:6px; align-items:center; }
-.customer-select-wrap { display:flex; gap:6px; align-items:center; flex:1; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHREE SHYAM AIR SERVICE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
 
-.summary {
-  display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; margin:14px 0;
-  position:sticky; top:0; z-index:5; background:rgba(0,0,0,0.75);
-  backdrop-filter:blur(6px); padding:8px; border-radius:10px;
-}
-.card {
-  flex:1; min-width:100px; background:var(--glass-2);
-  padding:10px; border-radius:10px; text-align:center;
-  box-shadow:0 3px 10px rgba(0,0,0,0.25);
-}
-.card h3 { margin:0; font-size:13px; color:rgba(255,255,255,0.9); }
-.card span { display:block; margin-top:6px; font-weight:700; font-size:16px; }
-.balance.positive { color:#00e676; } .balance.negative { color:#ff1744; }
-
-.cust-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
-.cust-card {
-  flex:1; min-width:85px; padding:8px; border-radius:8px;
-  background:rgba(255,255,255,0.03); text-align:center; font-size:13px;
-}
-
-.table-wrap {
-  width:100%; overflow:auto; border-radius:10px;
-  max-height:380px; border:1px solid rgba(255,255,255,0.06);
-  margin-top:12px; -webkit-overflow-scrolling:touch;
-}
-table {
-  width:100%; border-collapse:collapse; min-width:640px; background:transparent;
-}
-th, td {
-  padding:8px 4px; text-align:center;
-  border-bottom:1px solid var(--muted-border);
-  font-size:12px; color:#fff;
-}
-th { position:sticky; top:0; background:rgba(0,0,0,0.45); z-index:1; }
-.actions button { padding:6px 8px; border-radius:8px; font-size:13px; }
-.actions .del { background:#ff5252; }
-
-.controls {
-  display:flex; gap:8px; flex-wrap:wrap; align-items:center;
-  justify-content:center; margin-top:10px;
-}
-label { font-size:13px; margin-right:6px; }
-
-@media (max-width:480px) {
-  .row { flex-direction:column; align-items:stretch; }
-  select, input, button { width:100%; }
-  h1 { font-size:16px; }
-}
-</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d47a1">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js')
+      .then(() => console.log('Service Worker Registered'))
+      .catch(err => console.error('SW registration failed', err));
+  }
+</script>
 </head>
-<body>
-<div class="container" role="main">
-  <h1>Margi no હિસાબ</h1>
+<body class="bg-gray-100 text-gray-800">
+  
+  <!-- Header -->
+  <header class="bg-blue-700 text-white p-4 text-center text-xl font-semibold">
+    SHREE SHYAM AIR SERVICE
+  </header>
 
-  <form id="entryForm" autocomplete="off">
-    <div class="row">
-      <div class="customer-select-wrap">
-        <select id="customerSelect" required>
-          <option value="">Select Customer</option>
-        </select>
-        <div class="customer-controls">
-          <button type="button" id="addCustomerBtn" class="small-btn" title="Add customer">＋</button>
-          <button type="button" id="removeCustomerBtn" class="small-btn" title="Remove customer">🗑</button>
-        </div>
+  <!-- Navigation -->
+  <nav class="flex justify-around bg-white py-2 shadow-md fixed bottom-0 w-full">
+    <a href="#" class="flex flex-col items-center text-blue-700">
+      <span class="material-icons">home</span>
+      <span class="text-xs">Dashboard</span>
+    </a>
+    <a href="vouchers.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">receipt_long</span>
+      <span class="text-xs">Vouchers</span>
+    </a>
+    <a href="ledger.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">account_balance</span>
+      <span class="text-xs">Ledger</span>
+    </a>
+  </nav>
+
+  <!-- Main Dashboard -->
+  <main class="p-4 pb-20">
+    <h2 class="text-lg font-semibold mb-3">Dashboard Summary</h2>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div class="bg-white p-4 rounded-xl shadow text-center">
+        <p class="text-gray-600 text-sm">Cash Balance</p>
+        <h3 id="cashVal" class="text-xl font-bold text-green-600">₹25,000</h3>
+      </div>
+      <div class="bg-white p-4 rounded-xl shadow text-center">
+        <p class="text-gray-600 text-sm">Bank Balance</p>
+        <h3 id="bankVal" class="text-xl font-bold text-blue-600">₹48,500</h3>
+      </div>
+      <div class="bg-white p-4 rounded-xl shadow text-center">
+        <p class="text-gray-600 text-sm">Sales (Month)</p>
+        <h3 id="salesVal" class="text-xl font-bold text-green-700">₹1,20,000</h3>
+      </div>
+      <div class="bg-white p-4 rounded-xl shadow text-center">
+        <p class="text-gray-600 text-sm">Purchases (Month)</p>
+        <h3 id="purchasesVal" class="text-xl font-bold text-red-600">₹85,000</h3>
       </div>
     </div>
+  </main>
 
-    <div class="row">
-      <input type="text" id="date" placeholder="DD-MM-YYYY" maxlength="10" inputmode="numeric" style="flex:1">
-      <select id="type" style="flex:1">
-        <option value="Income">Income</option>
-        <option value="Expense">Expense</option>
-      </select>
-    </div>
+  <!-- Google Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 
-    <div class="row">
-      <input type="text" id="category" placeholder="Category" style="flex:1">
-      <input type="text" id="description" placeholder="Description" style="flex:2">
-    </div>
-
-    <div class="row">
-      <input type="number" id="amount" placeholder="Amount ₹" min="0" step="0.01" style="flex:1">
-      <button type="submit" style="min-width:120px;">Add Entry</button>
-    </div>
-  </form>
-
-  <div class="row" style="margin-top:10px; flex-wrap:wrap;">
-    <div style="display:flex;gap:6px;align-items:center;flex:1;">
-      <label for="monthSelect">📅</label>
-      <select id="monthSelect" style="flex:1;"></select>
-    </div>
-    <div style="display:flex;gap:6px;align-items:center;flex:1;">
-      <label for="customerFilter">👥</label>
-      <select id="customerFilter" style="flex:1;"><option value="">All Customers</option></select>
-    </div>
-    <div style="flex:1 1 100%;">
-      <input id="searchBox" placeholder="Search category or description" style="width:100%;margin-top:6px;">
-    </div>
-  </div>
-
-  <div class="summary" id="monthlySummary">
-    <div class="card"><h3>Total Income</h3><span id="totalIncome">₹0</span></div>
-    <div class="card"><h3>Total Expense</h3><span id="totalExpense">₹0</span></div>
-    <div class="card"><h3>Net Balance</h3><span id="netBalance" class="balance positive">₹0</span></div>
-  </div>
-
-  <div class="cust-row">
-    <div class="cust-card"><div>Customer</div><div id="custName" style="font-weight:700;margin-top:4px;">All</div></div>
-    <div class="cust-card"><div>Income</div><div id="custIncome" style="font-weight:700;margin-top:4px;">₹0</div></div>
-    <div class="cust-card"><div>Expense</div><div id="custExpense" style="font-weight:700;margin-top:4px;">₹0</div></div>
-    <div class="cust-card"><div>Balance</div><div id="custNet" style="font-weight:700;margin-top:4px;">₹0</div></div>
-  </div>
-
-  <div class="controls">
-    <button id="exportCSV" class="ghost">⬇ Export CSV</button>
-    <button id="clearAll" class="ghost">⚠ Clear All</button>
-  </div>
-
-  <div class="table-wrap">
-    <table id="ledgerTable">
-      <thead>
-        <tr><th>Date</th><th>Customer</th><th>Type</th><th>Category</th><th>Description</th><th>Amount</th><th>Action</th></tr>
-      </thead>
-      <tbody></tbody>
-    </table>
-  </div>
-</div>
 
 <script>
-const $=s=>document.querySelector(s);
-function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
-function toMonthKey(date){if(!date)return'';const[y,m]=date.split('-');return`${y}-${m}`;}
-function toISO(ddmm){if(!ddmm)return'';const[d,m,y]=ddmm.split('-');return`${y}-${m}-${d}`;}
-function toDDMM(iso){if(!iso)return'';const[y,m,d]=iso.split('-');return`${d}-${m}-${y}`;}
-function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-
-let entries=JSON.parse(localStorage.getItem('ledgerEntries_v2'))||[];
-let customers=JSON.parse(localStorage.getItem('ledgerCustomers'))||[];
-
-const tbody=$('#ledgerTable tbody'),
-monthSelect=$('#monthSelect'),
-customerFilter=$('#customerFilter'),
-customerSelect=$('#customerSelect'),
-addCustomerBtn=$('#addCustomerBtn'),
-removeCustomerBtn=$('#removeCustomerBtn'),
-searchBox=$('#searchBox'),
-totalIncomeEl=$('#totalIncome'),
-totalExpenseEl=$('#totalExpense'),
-netBalanceEl=$('#netBalance'),
-custNameEl=$('#custName'),
-custIncomeEl=$('#custIncome'),
-custExpenseEl=$('#custExpense'),
-custNetEl=$('#custNet'),
-exportBtn=$('#exportCSV'),
-clearAllBtn=$('#clearAll'),
-form=$('#entryForm'),
-dateInput=$('#date');
-
-function setToday(){
-  const n=new Date();
-  dateInput.value=`${String(n.getDate()).padStart(2,'0')}-${String(n.getMonth()+1).padStart(2,'0')}-${n.getFullYear()}`;
-}
-setToday();
-dateInput.addEventListener('input',e=>{
-  let v=e.target.value.replace(/\D/g,'').slice(0,8);
-  if(v.length>=5)v=v.replace(/^(\d{2})(\d{2})(\d{0,4}).*/,'$1-$2-$3');
-  else if(v.length>=3)v=v.replace(/^(\d{2})(\d{0,2}).*/,'$1-$2');
-  e.target.value=v;
-});
-
-addCustomerBtn.addEventListener('click',()=>{
-  const name=prompt("Enter new customer name:");
-  if(!name)return;
-  const clean=name.trim();
-  if(!clean)return alert("Customer name cannot be empty.");
-  if(customers.includes(clean))return alert("Customer already exists!");
-  customers.push(clean);
-  localStorage.setItem('ledgerCustomers',JSON.stringify(customers));
-  refreshCustomerDropdown();
-  customerSelect.value=clean;
-  customerFilter.value=clean;
-  alert(`Customer "${clean}" added.`);
-});
-removeCustomerBtn.addEventListener('click',()=>{
-  const selected=customerSelect.value;
-  if(!selected)return alert("Select a customer to remove.");
-  if(!confirm(`Remove "${selected}" and all their entries?`))return;
-  customers=customers.filter(c=>c!==selected);
-  entries=entries.filter(e=>e.customer!==selected);
-  localStorage.setItem('ledgerCustomers',JSON.stringify(customers));
-  localStorage.setItem('ledgerEntries_v2',JSON.stringify(entries));
-  refreshControls();renderTable();
-  alert(`Customer "${selected}" removed.`);
-});
-
-function refreshCustomerDropdown(){
-  customers=[...new Set(customers.map(c=>c.trim()).filter(Boolean))].sort();
-  customerSelect.innerHTML='<option value="">Select Customer</option>';
-  customerFilter.innerHTML='<option value="">All Customers</option>';
-  customers.forEach(c=>{
-    customerSelect.appendChild(new Option(c,c));
-    customerFilter.appendChild(new Option(c,c));
-  });
-}
-function refreshMonthOptions(){
-  const months=[...new Set(entries.map(e=>toMonthKey(e.date)).filter(Boolean))].sort().reverse();
-  monthSelect.innerHTML='';
-  if(months.length===0){
-    const n=new Date();const k=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`;
-    const lbl=n.toLocaleString('default',{month:'long',year:'numeric'});
-    monthSelect.appendChild(new Option(lbl,k));
-  }else months.forEach(m=>{
-    const[y,mo]=m.split('-');
-    const lbl=new Date(y,mo-1).toLocaleString('default',{month:'long',year:'numeric'});
-    monthSelect.appendChild(new Option(lbl,m));
-  });
-}
-function refreshControls(){refreshCustomerDropdown();refreshMonthOptions();}
-
-form.addEventListener('submit',e=>{
-  e.preventDefault();
-  const customer=customerSelect.value.trim();
-  const date=toISO($('#date').value.trim());
-  const type=$('#type').value;
-  const category=$('#category').value.trim();
-  const description=$('#description').value.trim();
-  const amount=parseFloat($('#amount').value);
-  if(!customer||!date||!category||!description||isNaN(amount))return alert("Please fill all fields.");
-  entries.push({id:uid(),customer,date,type,category,description,amount});
-  localStorage.setItem('ledgerEntries_v2',JSON.stringify(entries));
-  renderTable();
-  form.reset();
-  setToday();
-  $('#category').focus(); // focus for fast data entry
-});
-
-function renderTable(){
-  tbody.innerHTML='';
-  const selMonth=monthSelect.value||toMonthKey(new Date().toISOString().slice(0,10));
-  const selCustomer=customerFilter.value;
-  const q=(searchBox.value||'').toLowerCase();
-  let filtered=entries.filter(e=>toMonthKey(e.date)===selMonth);
-  if(selCustomer)filtered=filtered.filter(e=>e.customer===selCustomer);
-  if(q)filtered=filtered.filter(e=>(e.category+' '+e.description+' '+e.customer).toLowerCase().includes(q));
-  filtered.sort((a,b)=>new Date(b.date)-new Date(a.date));
-  filtered.forEach(e=>{
-    const tr=document.createElement('tr');
-    tr.innerHTML=`
-      <td>${toDDMM(e.date)}</td>
-      <td>${escapeHtml(e.customer)}</td>
-      <td>${escapeHtml(e.type)}</td>
-      <td>${escapeHtml(e.category)}</td>
-      <td style="text-align:left;padding-left:10px">${escapeHtml(e.description)}</td>
-      <td>${Number(e.amount).toLocaleString('en-IN',{minimumFractionDigits:2})}</td>
-      <td class="actions"><button class="del" onclick="deleteEntry('${e.id}')">Delete</button></td>`;
-    tbody.appendChild(tr);
-  });
-  updateSummary(filtered);
-  updateCustomerSummary(selMonth,selCustomer);
-  localStorage.setItem('ledgerEntries_v2',JSON.stringify(entries));
-}
-function updateSummary(list){
-  let inc=0,exp=0;list.forEach(e=>{const n=+e.amount||0;e.type==='Income'?inc+=n:exp+=n;});
-  totalIncomeEl.textContent=`₹${inc.toLocaleString('en-IN',{minimumFractionDigits:2})}`;
-  totalExpenseEl.textContent=`₹${exp.toLocaleString('en-IN',{minimumFractionDigits:2})}`;
-  const net=inc-exp;netBalanceEl.textContent=`₹${net.toLocaleString('en-IN',{minimumFractionDigits:2})}`;
-  netBalanceEl.className='balance '+(net>=0?'positive':'negative');
-}
-function updateCustomerSummary(monthKey,customer){
-  const selMonth=monthKey||monthSelect.value;
-  const selCustomer=customer||customerFilter.value;
-  let list=entries.filter(e=>toMonthKey(e.date)===selMonth);
-  if(selCustomer)list=list.filter(e=>e.customer===selCustomer);
-  let inc=0,exp=0;
-  list.forEach(e=>{
-    const n=+e.amount||0;
-    if(e.type==='Income') inc+=n;
-    else exp+=n;
-  });
-  const net = inc - exp;
-  custNameEl.textContent = selCustomer || 'All Customers';
-  custIncomeEl.textContent = `₹${inc.toLocaleString('en-IN',{minimumFractionDigits:2})}`;
-  custExpenseEl.textContent = `₹${exp.toLocaleString('en-IN',{minimumFractionDigits:2})}`;
-  custNetEl.textContent = `₹${net.toLocaleString('en-IN',{minimumFractionDigits:2})}`;
-  custNetEl.className = 'balance ' + (net >= 0 ? 'positive' : 'negative');
-}
-
-window.deleteEntry = function(id) {
-  if (!confirm("Delete this entry?")) return;
-  entries = entries.filter(e => e.id !== id);
-  localStorage.setItem('ledgerEntries_v2', JSON.stringify(entries));
-  renderTable();
-};
-
-// --- Export CSV ---
-exportBtn.addEventListener('click', () => {
-  if (entries.length === 0) return alert("No data to export!");
-  const header = ["Date","Customer","Type","Category","Description","Amount"];
-  const rows = entries.map(e => [toDDMM(e.date), e.customer, e.type, e.category, e.description, e.amount]);
-  const csv = [header.join(","), ...rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))].join("\n");
-  const blob = new Blob([csv], {type:"text/csv"});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `Margi_no_Hisab_${new Date().toISOString().slice(0,10)}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-});
-
-// --- Clear All ---
-clearAllBtn.addEventListener('click', () => {
-  if (!confirm("⚠ This will delete ALL entries and customers. Continue?")) return;
-  localStorage.removeItem('ledgerEntries_v2');
-  localStorage.removeItem('ledgerCustomers');
-  entries = [];
-  customers = [];
-  refreshControls();
-  renderTable();
-  alert("All data cleared.");
-});
-
-// --- Filters & search ---
-monthSelect.addEventListener('change', renderTable);
-customerFilter.addEventListener('change', renderTable);
-searchBox.addEventListener('input', () => renderTable());
-
-// --- Init ---
-refreshControls();
-renderTable();
+  function computeDashboard() {
+    const vouchers = JSON.parse(localStorage.getItem('vouchers')) || [];
+    const sales = vouchers.filter(v => v.type === 'Sales').reduce((a,b) => a + (parseFloat(b.amount)||0), 0);
+    const purchases = vouchers.filter(v => v.type === 'Purchase').reduce((a,b) => a + (parseFloat(b.amount)||0), 0);
+    const receipts = vouchers.filter(v => v.type === 'Receipt').reduce((a,b) => a + (parseFloat(b.amount)||0), 0);
+    const payments = vouchers.filter(v => v.type === 'Payment').reduce((a,b) => a + (parseFloat(b.amount)||0), 0);
+    document.getElementById('salesVal').innerText = '₹' + sales.toLocaleString();
+    document.getElementById('purchasesVal').innerText = '₹' + purchases.toLocaleString();
+    document.getElementById('cashVal').innerText = '₹' + (receipts - payments).toLocaleString();
+    document.getElementById('bankVal').innerText = '₹' + '0';
+  }
+  window.addEventListener('load', computeDashboard);
 </script>
+<script>
+  // Highlight current page in nav
+  const currentPage = location.pathname.split("/").pop();
+  document.querySelectorAll(".nav-link").forEach(link => {
+    if (link.getAttribute("href") === currentPage) {
+      link.classList.add("text-blue-700");
+      link.querySelector(".material-icons").classList.add("text-blue-700");
+    } else {
+      link.classList.remove("text-blue-700");
+      link.querySelector(".material-icons").classList.remove("text-blue-700");
+    }
+  });
+</script>
+
+<nav class="flex justify-around bg-white py-2 shadow-md fixed bottom-0 w-full border-t border-gray-200">
+  <a href="index.html" class="flex flex-col items-center text-blue-700">
+    <span class="material-icons">home</span>
+    <span class="text-xs">Dashboard</span>
+  </a>
+  <a href="vouchers.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">receipt_long</span>
+    <span class="text-xs">Vouchers</span>
+  </a>
+  <a href="ledger.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">account_balance</span>
+    <span class="text-xs">Ledger</span>
+  </a>
+  <a href="daybook.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">today</span>
+    <span class="text-xs">Daybook</span>
+  </a>
+  <a href="trialbalance.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">balance</span>
+    <span class="text-xs">Trial</span>
+  </a>
+  <a href="profitloss.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">bar_chart</span>
+    <span class="text-xs">P&L</span>
+  </a>
+  <a href="balancesheet.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">account_balance_wallet</span>
+    <span class="text-xs">Balance</span>
+  </a>
+  <a href="settings.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">settings</span>
+    <span class="text-xs">Settings</span>
+  </a>
+</nav>
+
+<script src="nav.js"></script>
+
 </body>
 </html>
+

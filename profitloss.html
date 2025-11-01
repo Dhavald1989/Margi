@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profit & Loss | SHREE SHYAM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d47a1">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js')
+      .then(() => console.log('Service Worker Registered'))
+      .catch(err => console.error('SW registration failed', err));
+  }
+</script>
+
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+  <!-- Header -->
+  <header class="bg-blue-700 text-white p-4 text-center text-lg font-semibold">
+    Profit & Loss Statement
+  </header>
+
+  <!-- Content -->
+  <main class="p-4 pb-28">
+    <div class="bg-white p-4 rounded-xl shadow space-y-4">
+      <div>
+        <h2 class="text-md font-semibold text-blue-700 mb-2">Income</h2>
+        <table class="w-full text-sm" id="incomeTable">
+          <thead class="border-b">
+            <tr class="text-gray-600 text-left">
+              <th class="py-1">Account</th>
+              <th class="text-right">Amount (₹)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot class="border-t font-semibold">
+            <tr>
+              <td class="py-1 text-right">Total Income</td>
+              <td id="totalIncome" class="text-right"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div>
+        <h2 class="text-md font-semibold text-blue-700 mb-2">Expenses</h2>
+        <table class="w-full text-sm" id="expenseTable">
+          <thead class="border-b">
+            <tr class="text-gray-600 text-left">
+              <th class="py-1">Account</th>
+              <th class="text-right">Amount (₹)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot class="border-t font-semibold">
+            <tr>
+              <td class="py-1 text-right">Total Expenses</td>
+              <td id="totalExpense" class="text-right"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- Net Profit/Loss -->
+      <div class="text-center py-3 rounded-lg font-bold text-lg mt-2" id="netResult">
+        Net Profit: ₹0
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="flex justify-around bg-white py-2 shadow-md fixed bottom-0 w-full">
+    <a href="index.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">home</span>
+      <span class="text-xs">Dashboard</span>
+    </a>
+    <a href="vouchers.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">receipt_long</span>
+      <span class="text-xs">Vouchers</span>
+    </a>
+    <a href="ledger.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">account_balance</span>
+      <span class="text-xs">Ledger</span>
+    </a>
+    <a href="daybook.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">today</span>
+      <span class="text-xs">Daybook</span>
+    </a>
+    <a href="trialbalance.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">balance</span>
+      <span class="text-xs">Trial</span>
+    </a>
+    <a href="#" class="flex flex-col items-center text-blue-700">
+      <span class="material-icons">bar_chart</span>
+      <span class="text-xs">P&L</span>
+    </a>
+  </nav>
+
+  <!-- Google Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+  <!-- JavaScript -->
+  <script>
+    const vouchers = JSON.parse(localStorage.getItem("vouchers")) || [];
+    const incomeTable = document.querySelector("#incomeTable tbody");
+    const expenseTable = document.querySelector("#expenseTable tbody");
+    const totalIncomeEl = document.getElementById("totalIncome");
+    const totalExpenseEl = document.getElementById("totalExpense");
+    const netResultEl = document.getElementById("netResult");
+
+    let incomeAccounts = {};
+    let expenseAccounts = {};
+    let totalIncome = 0;
+    let totalExpense = 0;
+
+    vouchers.forEach(v => {
+      const amt = parseFloat(v.amount);
+
+      if (["Sales", "Receipt", "Income"].includes(v.type)) {
+        incomeAccounts[v.party] = (incomeAccounts[v.party] || 0) + amt;
+      } else if (["Purchase", "Payment", "Expense"].includes(v.type)) {
+        expenseAccounts[v.party] = (expenseAccounts[v.party] || 0) + amt;
+      }
+    });
+
+    Object.keys(incomeAccounts).forEach(acc => {
+      totalIncome += incomeAccounts[acc];
+      const row = document.createElement("tr");
+      row.classList.add("border-b");
+      row.innerHTML = `
+        <td class="py-1">${acc}</td>
+        <td class="text-right">₹${incomeAccounts[acc].toLocaleString()}</td>
+      `;
+      incomeTable.appendChild(row);
+    });
+
+    Object.keys(expenseAccounts).forEach(acc => {
+      totalExpense += expenseAccounts[acc];
+      const row = document.createElement("tr");
+      row.classList.add("border-b");
+      row.innerHTML = `
+        <td class="py-1">${acc}</td>
+        <td class="text-right">₹${expenseAccounts[acc].toLocaleString()}</td>
+      `;
+      expenseTable.appendChild(row);
+    });
+
+    totalIncomeEl.textContent = "₹" + totalIncome.toLocaleString();
+    totalExpenseEl.textContent = "₹" + totalExpense.toLocaleString();
+
+    const net = totalIncome - totalExpense;
+    netResultEl.textContent = net >= 0 
+      ? `Net Profit: ₹${net.toLocaleString()}` 
+      : `Net Loss: ₹${Math.abs(net).toLocaleString()}`;
+    netResultEl.classList.add(net >= 0 ? "text-green-600" : "text-red-600");
+  </script>
+<nav class="flex justify-around bg-white py-2 shadow-md fixed bottom-0 w-full border-t border-gray-200">
+  <a href="index.html" class="flex flex-col items-center text-blue-700">
+    <span class="material-icons">home</span>
+    <span class="text-xs">Dashboard</span>
+  </a>
+  <a href="vouchers.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">receipt_long</span>
+    <span class="text-xs">Vouchers</span>
+  </a>
+  <a href="ledger.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">account_balance</span>
+    <span class="text-xs">Ledger</span>
+  </a>
+  <a href="daybook.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">today</span>
+    <span class="text-xs">Daybook</span>
+  </a>
+  <a href="trialbalance.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">balance</span>
+    <span class="text-xs">Trial</span>
+  </a>
+  <a href="profitloss.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">bar_chart</span>
+    <span class="text-xs">P&L</span>
+  </a>
+  <a href="balancesheet.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">account_balance_wallet</span>
+    <span class="text-xs">Balance</span>
+  </a>
+  <a href="settings.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">settings</span>
+    <span class="text-xs">Settings</span>
+  </a>
+</nav>
+<script src="nav.js"></script>
+
+</body>
+</html>

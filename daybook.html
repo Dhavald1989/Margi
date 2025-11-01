@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daybook | SHREE SHYAM AIR SERVICE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d47a1">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js')
+      .then(() => console.log('Service Worker Registered'))
+      .catch(err => console.error('SW registration failed', err));
+  }
+</script>
+
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+  <!-- Header -->
+  <header class="bg-blue-700 text-white p-4 text-center text-lg font-semibold">
+    Daybook
+  </header>
+
+  <!-- Filters & Search -->
+  <section class="p-4 space-y-3">
+    <div class="bg-white p-3 rounded-xl shadow space-y-3">
+      <div class="flex justify-between space-x-2">
+        <div class="flex-1">
+          <label class="block text-sm text-gray-600 mb-1">From</label>
+          <input id="fromDate" type="date" class="w-full border border-gray-300 p-2 rounded-lg">
+        </div>
+        <div class="flex-1">
+          <label class="block text-sm text-gray-600 mb-1">To</label>
+          <input id="toDate" type="date" class="w-full border border-gray-300 p-2 rounded-lg">
+        </div>
+      </div>
+
+      <div class="flex space-x-2">
+        <button onclick="filterDaybook()" class="flex-1 bg-blue-600 text-white py-2 rounded-lg font-semibold hover:bg-blue-700">
+          Filter
+        </button>
+        <button onclick="resetFilters()" class="flex-1 bg-gray-500 text-white py-2 rounded-lg font-semibold hover:bg-gray-600">
+          Reset
+        </button>
+      </div>
+
+      <input id="searchBox" type="text" placeholder="🔍 Search by Party or Type..." 
+             class="w-full border border-gray-300 p-2 rounded-lg" oninput="searchDaybook()">
+    </div>
+  </section>
+
+  <!-- Daybook Entries -->
+  <main class="p-4 pb-28">
+    <div class="bg-white p-4 rounded-xl shadow">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="text-md font-semibold">Voucher Entries</h2>
+
+        <!-- Sort Dropdown -->
+        <select id="sortOption" onchange="sortDaybook()" class="border border-gray-300 p-2 rounded-lg text-sm">
+          <option value="date">Sort by Date</option>
+          <option value="type">Sort by Type</option>
+          <option value="party">Sort by Party</option>
+          <option value="amount">Sort by Amount</option>
+        </select>
+      </div>
+
+      <table class="w-full text-sm" id="daybookTable">
+        <thead class="border-b">
+          <tr class="text-gray-600 text-left">
+            <th class="py-1">Date</th>
+            <th>Type</th>
+            <th>Party</th>
+            <th class="text-right">Amount (₹)</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <div id="emptyMsg" class="text-center text-gray-500 mt-3">No vouchers found</div>
+    </div>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="flex justify-around bg-white py-2 shadow-md fixed bottom-0 w-full">
+    <a href="index.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">home</span>
+      <span class="text-xs">Dashboard</span>
+    </a>
+    <a href="vouchers.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">receipt_long</span>
+      <span class="text-xs">Vouchers</span>
+    </a>
+    <a href="ledger.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">account_balance</span>
+      <span class="text-xs">Ledger</span>
+    </a>
+    <a href="#" class="flex flex-col items-center text-blue-700">
+      <span class="material-icons">today</span>
+      <span class="text-xs">Daybook</span>
+    </a>
+  </nav>
+
+  <!-- Google Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+  <!-- JavaScript -->
+  <script>
+    const tableBody = document.querySelector("#daybookTable tbody");
+    const emptyMsg = document.getElementById("emptyMsg");
+    const vouchers = JSON.parse(localStorage.getItem("vouchers")) || [];
+
+    let filteredVouchers = [...vouchers];
+
+    function renderDaybook(data) {
+      tableBody.innerHTML = "";
+      if (data.length === 0) {
+        emptyMsg.style.display = "block";
+        return;
+      }
+      emptyMsg.style.display = "none";
+
+      data.forEach(v => {
+        const row = document.createElement("tr");
+        row.classList.add("border-b");
+        row.innerHTML = `
+          <td class="py-1">${v.date}</td>
+          <td>${v.type}</td>
+          <td>${v.party}</td>
+          <td class="text-right font-semibold">₹${v.amount.toLocaleString()}</td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+
+    function filterDaybook() {
+      const from = document.getElementById("fromDate").value;
+      const to = document.getElementById("toDate").value;
+
+      if (!from || !to) {
+        alert("Please select both From and To dates.");
+        return;
+      }
+
+      filteredVouchers = vouchers.filter(v => v.date >= from && v.date <= to);
+      renderDaybook(filteredVouchers);
+    }
+
+    function resetFilters() {
+      document.getElementById("fromDate").value = "";
+      document.getElementById("toDate").value = "";
+      document.getElementById("searchBox").value = "";
+      filteredVouchers = [...vouchers];
+      renderDaybook(filteredVouchers);
+    }
+
+    function sortDaybook() {
+      const option = document.getElementById("sortOption").value;
+      filteredVouchers.sort((a, b) => {
+        if (option === "amount") return a.amount - b.amount;
+        if (option === "date") return new Date(a.date) - new Date(b.date);
+        return a[option].localeCompare(b[option]);
+      });
+      renderDaybook(filteredVouchers);
+    }
+
+    function searchDaybook() {
+      const query = document.getElementById("searchBox").value.toLowerCase();
+      const searched = filteredVouchers.filter(v =>
+        v.party.toLowerCase().includes(query) ||
+        v.type.toLowerCase().includes(query)
+      );
+      renderDaybook(searched);
+    }
+
+    // Default load
+    renderDaybook(filteredVouchers);
+  </script>
+<nav class="flex justify-around bg-white py-2 shadow-md fixed bottom-0 w-full border-t border-gray-200">
+  <a href="index.html" class="flex flex-col items-center text-blue-700">
+    <span class="material-icons">home</span>
+    <span class="text-xs">Dashboard</span>
+  </a>
+  <a href="vouchers.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">receipt_long</span>
+    <span class="text-xs">Vouchers</span>
+  </a>
+  <a href="ledger.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">account_balance</span>
+    <span class="text-xs">Ledger</span>
+  </a>
+  <a href="daybook.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">today</span>
+    <span class="text-xs">Daybook</span>
+  </a>
+  <a href="trialbalance.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">balance</span>
+    <span class="text-xs">Trial</span>
+  </a>
+  <a href="profitloss.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">bar_chart</span>
+    <span class="text-xs">P&L</span>
+  </a>
+  <a href="balancesheet.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">account_balance_wallet</span>
+    <span class="text-xs">Balance</span>
+  </a>
+  <a href="settings.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">settings</span>
+    <span class="text-xs">Settings</span>
+  </a>
+</nav>
+<script src="nav.js"></script>
+
+
+</body>
+</html>

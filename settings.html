@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings | SHREE SHYAM AIR SERVICE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d47a1">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js')
+      .then(() => console.log('Service Worker Registered'))
+      .catch(err => console.error('SW registration failed', err));
+  }
+</script>
+
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+  <!-- Header -->
+  <header class="bg-blue-700 text-white p-4 text-center text-lg font-semibold">
+    Settings & Data Management
+  </header>
+
+  <!-- Main Content -->
+  <main class="p-4 pb-28 space-y-4">
+    
+    <!-- Export Section -->
+    <div class="bg-white p-4 rounded-xl shadow space-y-3">
+      <h2 class="text-md font-semibold text-blue-700">📤 Export Data</h2>
+      <p class="text-sm text-gray-600">Download all vouchers as a file for backup.</p>
+      
+      <div class="flex space-x-2">
+        <button onclick="exportJSON()" class="flex-1 bg-green-600 text-white py-2 rounded-lg font-semibold hover:bg-green-700">
+          Export as JSON
+        </button>
+        <button onclick="exportCSV()" class="flex-1 bg-yellow-600 text-white py-2 rounded-lg font-semibold hover:bg-yellow-700">
+          Export as CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- Import Section -->
+    <div class="bg-white p-4 rounded-xl shadow space-y-3">
+      <h2 class="text-md font-semibold text-blue-700">📥 Import Data</h2>
+      <p class="text-sm text-gray-600">Restore vouchers from a saved JSON file.</p>
+      <input type="file" id="importFile" accept=".json" class="w-full border border-gray-300 p-2 rounded-lg">
+      <button onclick="importJSON()" class="w-full bg-blue-600 text-white py-2 rounded-lg font-semibold hover:bg-blue-700">
+        Import Now
+      </button>
+    </div>
+
+    <!-- Clear Section -->
+    <div class="bg-white p-4 rounded-xl shadow space-y-3">
+      <h2 class="text-md font-semibold text-blue-700">🧹 Clear All Data</h2>
+      <p class="text-sm text-gray-600">Delete all stored vouchers permanently.</p>
+      <button onclick="clearData()" class="w-full bg-red-600 text-white py-2 rounded-lg font-semibold hover:bg-red-700">
+        Clear Local Data
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Navigation -->
+  <nav class="flex justify-around bg-white py-2 shadow-md fixed bottom-0 w-full">
+    <a href="index.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">home</span>
+      <span class="text-xs">Dashboard</span>
+    </a>
+    <a href="vouchers.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">receipt_long</span>
+      <span class="text-xs">Vouchers</span>
+    </a>
+    <a href="ledger.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">account_balance</span>
+      <span class="text-xs">Ledger</span>
+    </a>
+    <a href="daybook.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">today</span>
+      <span class="text-xs">Daybook</span>
+    </a>
+    <a href="trialbalance.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">balance</span>
+      <span class="text-xs">Trial</span>
+    </a>
+    <a href="profitloss.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">bar_chart</span>
+      <span class="text-xs">P&L</span>
+    </a>
+    <a href="balancesheet.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">account_balance_wallet</span>
+      <span class="text-xs">Balance</span>
+    </a>
+    <a href="#" class="flex flex-col items-center text-blue-700">
+      <span class="material-icons">settings</span>
+      <span class="text-xs">Settings</span>
+    </a>
+  </nav>
+
+  <!-- Google Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+  <!-- JavaScript -->
+  <script>
+    const vouchers = JSON.parse(localStorage.getItem("vouchers")) || [];
+
+    // Export as JSON
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(vouchers, null, 2)], { type: "application/json" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "SHREE SHYAM_backup.json";
+      link.click();
+    }
+
+    // Export as CSV
+    function exportCSV() {
+      if (vouchers.length === 0) return alert("No vouchers to export.");
+      const headers = Object.keys(vouchers[0]);
+      const csv = [headers.join(",")].concat(
+        vouchers.map(v => headers.map(h => JSON.stringify(v[h] || "")).join(","))
+      ).join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "SHREE SHYAM_backup.csv";
+      link.click();
+    }
+
+    // Import JSON
+    function importJSON() {
+      const fileInput = document.getElementById("importFile");
+      const file = fileInput.files[0];
+      if (!file) return alert("Please select a JSON file first.");
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data)) {
+            localStorage.setItem("vouchers", JSON.stringify(data));
+            alert("Data imported successfully!");
+            location.reload();
+          } else {
+            alert("Invalid file format.");
+          }
+        } catch {
+          alert("Error reading JSON file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Clear Local Data
+    function clearData() {
+      if (confirm("Are you sure you want to delete all local data?")) {
+        localStorage.removeItem("vouchers");
+        alert("All data cleared successfully.");
+        location.reload();
+      }
+    }
+  </script>
+<nav class="flex justify-around bg-white py-2 shadow-md fixed bottom-0 w-full border-t border-gray-200">
+  <a href="index.html" class="flex flex-col items-center text-blue-700">
+    <span class="material-icons">home</span>
+    <span class="text-xs">Dashboard</span>
+  </a>
+  <a href="vouchers.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">receipt_long</span>
+    <span class="text-xs">Vouchers</span>
+  </a>
+  <a href="ledger.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">account_balance</span>
+    <span class="text-xs">Ledger</span>
+  </a>
+  <a href="daybook.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">today</span>
+    <span class="text-xs">Daybook</span>
+  </a>
+  <a href="trialbalance.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">balance</span>
+    <span class="text-xs">Trial</span>
+  </a>
+  <a href="profitloss.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">bar_chart</span>
+    <span class="text-xs">P&L</span>
+  </a>
+  <a href="balancesheet.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">account_balance_wallet</span>
+    <span class="text-xs">Balance</span>
+  </a>
+  <a href="settings.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">settings</span>
+    <span class="text-xs">Settings</span>
+  </a>
+</nav>
+<script src="nav.js"></script>
+
+
+</body>
+</html>

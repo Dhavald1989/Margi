@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vouchers | SHREE SHYAM AIR SERVICE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d47a1">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js')
+      .then(() => console.log('Service Worker Registered'))
+      .catch(err => console.error('SW registration failed', err));
+  }
+</script>
+
+</head>
+<body class="bg-gray-100 text-gray-800">
+  
+  <!-- Header -->
+  <header class="bg-blue-700 text-white p-4 text-center text-lg font-semibold">
+    Vouchers Entry
+  </header>
+
+  <!-- Voucher Form -->
+  <main class="p-4 pb-20">
+    <form id="voucherForm" class="bg-white p-4 rounded-xl shadow space-y-4">
+      
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Voucher Type</label>
+        <select id="voucherType" class="w-full border border-gray-300 p-2 rounded-lg">
+          <option>Sales</option>
+          <option>Purchase</option>
+          <option>Payment</option>
+          <option>Receipt</option>
+          <option>Contra</option>
+          <option>Journal</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Date</label>
+        <input id="date" type="date" class="w-full border border-gray-300 p-2 rounded-lg" required>
+      </div>
+
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Party Name</label>
+        <input id="party" type="text" placeholder="Enter account name" class="w-full border border-gray-300 p-2 rounded-lg" required>
+      </div>
+
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Amount (₹)</label>
+        <input id="amount" type="number" placeholder="0.00" class="w-full border border-gray-300 p-2 rounded-lg" required>
+      </div>
+
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Narration</label>
+        <textarea id="narration" rows="2" placeholder="Description" class="w-full border border-gray-300 p-2 rounded-lg"></textarea>
+      </div>
+
+      <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg font-semibold hover:bg-blue-700">
+        Save Voucher
+      </button>
+    </form>
+
+    <p id="message" class="text-green-600 text-center mt-3 font-semibold hidden">Voucher Saved!</p>
+  </main>
+
+  <!-- Navigation -->
+  <nav class="flex justify-around bg-white py-2 shadow-md fixed bottom-0 w-full">
+    <a href="index.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">home</span>
+      <span class="text-xs">Dashboard</span>
+    </a>
+    <a href="#" class="flex flex-col items-center text-blue-700">
+      <span class="material-icons">receipt_long</span>
+      <span class="text-xs">Vouchers</span>
+    </a>
+    <a href="ledger.html" class="flex flex-col items-center text-gray-500">
+      <span class="material-icons">account_balance</span>
+      <span class="text-xs">Ledger</span>
+    </a>
+  </nav>
+
+  <!-- Google Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+  <!-- JavaScript -->
+  <script>
+    document.getElementById("voucherForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const voucher = {
+        type: document.getElementById("voucherType").value,
+        date: document.getElementById("date").value,
+        party: document.getElementById("party").value,
+        amount: parseFloat(document.getElementById("amount").value),
+        narration: document.getElementById("narration").value
+      };
+
+      // Get existing vouchers
+      const existing = JSON.parse(localStorage.getItem("vouchers")) || [];
+      existing.push(voucher);
+
+      // Save back
+      localStorage.setItem("vouchers", JSON.stringify(existing));
+
+      // Reset form
+      e.target.reset();
+      const msg = document.getElementById("message");
+      msg.classList.remove("hidden");
+      setTimeout(() => msg.classList.add("hidden"), 2000);
+    });
+  </script>
+<nav class="flex justify-around bg-white py-2 shadow-md fixed bottom-0 w-full border-t border-gray-200">
+  <a href="index.html" class="flex flex-col items-center text-blue-700">
+    <span class="material-icons">home</span>
+    <span class="text-xs">Dashboard</span>
+  </a>
+  <a href="vouchers.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">receipt_long</span>
+    <span class="text-xs">Vouchers</span>
+  </a>
+  <a href="ledger.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">account_balance</span>
+    <span class="text-xs">Ledger</span>
+  </a>
+  <a href="daybook.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">today</span>
+    <span class="text-xs">Daybook</span>
+  </a>
+  <a href="trialbalance.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">balance</span>
+    <span class="text-xs">Trial</span>
+  </a>
+  <a href="profitloss.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">bar_chart</span>
+    <span class="text-xs">P&L</span>
+  </a>
+  <a href="balancesheet.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">account_balance_wallet</span>
+    <span class="text-xs">Balance</span>
+  </a>
+  <a href="settings.html" class="flex flex-col items-center text-gray-500">
+    <span class="material-icons">settings</span>
+    <span class="text-xs">Settings</span>
+  </a>
+</nav>
+<script src="nav.js"></script>
+
+</body>
+</html>
